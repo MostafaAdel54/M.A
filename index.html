@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مصاريفي | تطبيق مصاريف للطلبة</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: #f0f2f5; color: #1e293b; line-height: 1.7; }
+  header { background: #0f766e; color: #fff; padding: 28px 20px; text-align: center; }
+  header h1 { font-size: 32px; }
+  header p { opacity: .9; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .card { background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.06); text-align: center; }
+  .card small { color: #64748b; display: block; }
+  .card strong { font-size: 26px; }
+  .card.green strong { color: #0f766e; }
+  .card.red strong { color: #dc2626; }
+  .card.blue strong { color: #0284c7; }
+  .box { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 24px; }
+  h2 { margin-bottom: 14px; font-size: 22px; }
+  form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  label { font-size: 14px; color: #475569; display: block; margin-bottom: 4px; }
+  input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; font-family: inherit; }
+  button { background: #0f766e; color: #fff; border: none; padding: 12px 20px; border-radius: 10px; font-size: 16px; cursor: pointer; font-weight: bold; }
+  button:hover { opacity: .9; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 4px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
+  .row:last-child { border-bottom: none; }
+  .del { background: #fee2e2; color: #dc2626; padding: 6px 12px; border-radius: 8px; font-size: 14px; }
+  .empty { color: #64748b; text-align: center; padding: 20px 0; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 14px; }
+  .bar-row span:first-child { width: 90px; }
+  .bar { flex: 1; background: #e2e8f0; border-radius: 999px; height: 12px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #0f766e; }
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .filters select { width: auto; }
+  footer { text-align: center; color: #64748b; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>💰 مصاريفي</h1>
+  <p>تطبيق مصاريف للطلبة — سجّل مصروفك، واعرف فلوسك راحت فين</p>
+</header>
+
+<main class="wrap">
+  <div class="cards">
+    <div class="card blue"><small>ميزانية الشهر</small><strong id="budgetTotal">0 ج.م</strong></div>
+    <div class="card red"><small>صرفت الشهر ده</small><strong id="spentTotal">0 ج.م</strong></div>
+    <div class="card green"><small>فاضل معاك</small><strong id="leftTotal">0 ج.م</strong></div>
+  </div>
+
+  <div class="box">
+    <h2>⚙️ ميزانيتك الشهرية</h2>
+    <form id="budgetForm">
+      <div><label>ميزانية الشهر (جنيه)</label><input type="number" id="budgetInput" min="0" placeholder="مثال: 3000"></div>
+      <div style="display:flex;align-items:flex-end"><button type="submit">حفظ الميزانية</button></div>
+    </form>
+  </div>
+
+  <div class="box">
+    <h2>➕ أضف مصروف</h2>
+    <form id="addForm">
+      <div><label>المصروف إيه؟</label><input type="text" id="desc" required placeholder="مثال: ساندوتش، مواصلات، كتاب"></div>
+      <div><label>المبلغ (جنيه)</label><input type="number" id="amount" min="1" required placeholder="مثال: 50"></div>
+      <div><label>التصنيف</label>
+        <select id="category">
+          <option>🍔 أكل وشرب</option>
+          <option>🚌 مواصلات</option>
+          <option>📚 دراسة وكتب</option>
+          <option>🎮 ترفيه</option>
+          <option>👕 ملابس</option>
+          <option>📦 أخرى</option>
+        </select>
+      </div>
+      <div><label>التاريخ</label><input type="date" id="date"></div>
+      <div style="display:flex;align-items:flex-end"><button type="submit">أضف المصروف</button></div>
+    </form>
+  </div>
+
+  <div class="box">
+    <h2>📊 مصروفك حسب التصنيف (الشهر ده)</h2>
+    <div id="bars"><p class="empty">لسه مفيش مصاريف الشهر ده.</p></div>
+  </div>
+
+  <div class="box">
+    <h2>📋 كل المصاريف</h2>
+    <div class="filters">
+      <select id="filterCat">
+        <option value="">كل التصنيفات</option>
+        <option>🍔 أكل وشرب</option>
+        <option>🚌 مواصلات</option>
+        <option>📚 دراسة وكتب</option>
+        <option>🎮 ترفيه</option>
+        <option>👕 ملابس</option>
+        <option>📦 أخرى</option>
+      </select>
+      <select id="filterMonth"><option value="">كل الشهور</option></select>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <footer>مصاريفي — معمول بـ HTML و CSS و JavaScript • البيانات بتتحفظ على جهازك بس</footer>
+</main>
+
+<script>
+  const KEY = 'masroufi_expenses_v1';
+  const BUDGET_KEY = 'masroufi_budget_v1';
+  let expenses = JSON.parse(localStorage.getItem(KEY) || '[]');
+  let budget = Number(localStorage.getItem(BUDGET_KEY) || 0);
+
+  const $ = id => document.getElementById(id);
+  const fmt = n => n.toLocaleString('ar-EG') + ' ج.م';
+  const monthOf = d => d.slice(0, 7);
+  const thisMonth = new Date().toISOString().slice(0, 7);
+
+  function save() { localStorage.setItem(KEY, JSON.stringify(expenses)); }
+  function render() {
+    const monthExpenses = expenses.filter(e => monthOf(e.date) === thisMonth);
+    const spent = monthExpenses.reduce((s, e) => s + e.amount, 0);
+    $('budgetTotal').textContent = fmt(budget);
+    $('spentTotal').textContent = fmt(spent);
+    $('leftTotal').textContent = fmt(budget - spent);
+    $('budgetInput').value = budget || '';
+
+    // bars by category
+    const byCat = {};
+    monthExpenses.forEach(e => byCat[e.category] = (byCat[e.category] || 0) + e.amount);
+    const max = Math.max(1, ...Object.values(byCat));
+    $('bars').innerHTML = Object.keys(byCat).length
+      ? Object.entries(byCat).sort((a,b) => b[1]-a[1]).map(([c, v]) =>
+          `<div class="bar-row"><span>${c}</span><div class="bar"><i style="width:${Math.round(v/max*100)}%"></i></div><strong>${fmt(v)}</strong></div>`).join('')
+      : '<p class="empty">لسه مفيش مصاريف الشهر ده.</p>';
+
+    // months filter
+    const months = [...new Set(expenses.map(e => monthOf(e.date)))].sort().reverse();
+    $('filterMonth').innerHTML = '<option value="">كل الشهور</option>' + months.map(m => `<option>${m}</option>`).join('');
+
+    // list
+    const fc = $('filterCat').value, fm = $('filterMonth').value;
+    const shown = expenses.filter(e => (!fc || e.category === fc) && (!fm || monthOf(e.date) === fm))
+      .sort((a,b) => b.date.localeCompare(a.date));
+    $('list').innerHTML = shown.length ? shown.map(e => {
+      const i = expenses.indexOf(e);
+      return `<div class="row"><div><strong>${e.desc}</strong><br><small>${e.category} • ${e.date}</small></div><div><strong>${fmt(e.amount)}</strong> <button class="del" onclick="removeExpense(${i})">حذف</button></div></div>`;
+    }).join('') : '<p class="empty">مفيش مصاريف هنا لسه — ضيف أول مصروف فوق.</p>';
+  }
+  function removeExpense(i) { expenses.splice(i, 1); save(); render(); }
+
+  $('date').value = new Date().toISOString().slice(0, 10);
+  $('addForm').addEventListener('submit', e => {
+    e.preventDefault();
+    expenses.push({ desc: $('desc').value.trim(), amount: Number($('amount').value), category: $('category').value, date: $('date').value || thisMonth + '-01' });
+    save(); render(); e.target.reset(); $('date').value = new Date().toISOString().slice(0, 10);
+  });
+  $('budgetForm').addEventListener('submit', e => {
+    e.preventDefault();
+    budget = Number($('budgetInput').value || 0);
+    localStorage.setItem(BUDGET_KEY, budget); render();
+  });
+  $('filterCat').addEventListener('change', render);
+  $('filterMonth').addEventListener('change', render);
+  render();
+</script>
+</body>
+</html>
